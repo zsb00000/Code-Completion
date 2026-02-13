@@ -11,7 +11,8 @@
   ],
   "activationEvents": [
     "onLanguage:cpp",
-    "onCommand:code-completion.saveTemplate"
+    "onCommand:code-completion.saveTemplate",
+    "onCommand:code-completion.listTemplates"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -19,12 +20,21 @@
       {
         "command": "code-completion.saveTemplate",
         "title": "C++: Save Code Template"
+      },
+      {
+        "command": "code-completion.listTemplates",
+        "title": "C++: List Saved Templates"
       }
     ],
     "keybindings": [
       {
         "command": "code-completion.saveTemplate",
-        "key": "ctrl+alt+t",
+        "key": "ctrl+alt+t a",
+        "when": "editorLangId == cpp"
+      },
+      {
+        "command": "code-completion.listTemplates",
+        "key": "ctrl+alt+t w",
         "when": "editorLangId == cpp"
       }
     ]
