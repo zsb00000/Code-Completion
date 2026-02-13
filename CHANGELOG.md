@@ -4,6 +4,12 @@ All notable changes to the "code-completion" extension will be documented in thi
 
 Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
 
-## [Unreleased]
+### **version 0.0.1**
 
-- Initial release
+#### **Added:**
+
+- Insert template code
+
+- View template code which were saved
+
+  
