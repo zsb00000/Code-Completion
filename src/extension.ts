@@ -1,26 +1,217 @@
-// The module 'vscode' contains the VS Code extensibility API
-// Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 
-// This method is called when your extension is activated
-// Your extension is activated the very first time the command is executed
+const STORAGE_KEY = 'cppCodeTemplates';
+
 export function activate(context: vscode.ExtensionContext) {
+	console.log('C++ Code Templates 已激活');
 
-	// Use the console to output diagnostic information (console.log) and errors (console.error)
-	// This line of code will only be executed once when your extension is activated
-	console.log('Congratulations, your extension "code-completion" is now active!');
-
-	// The command has been defined in the package.json file
-	// Now provide the implementation of the command with registerCommand
-	// The commandId parameter must match the command field in package.json
-	const disposable = vscode.commands.registerCommand('code-completion.helloWorld', () => {
-		// The code you place here will be executed every time your command is executed
-		// Display a message box to the user
-		vscode.window.showInformationMessage('Hello World from Code-Completion!');
+	// 注册保存模板命令（打开 Webview）
+	const saveCommand = vscode.commands.registerCommand('code-completion.saveTemplate', () => {
+		// 确保当前文件是 .cpp
+		const editor = vscode.window.activeTextEditor;
+		if (!editor || editor.document.languageId !== 'cpp') {
+			vscode.window.showWarningMessage('该命令只能在 .cpp 文件中使用');
+			return;
+		}
+		createTemplatePanel(context);
 	});
 
-	context.subscriptions.push(disposable);
+	// 注册补全提供者
+	const provider = new CodeTemplateCompletionProvider(context);
+	const providerDisposable = vscode.languages.registerCompletionItemProvider(
+		{ language: 'cpp', scheme: 'file' },
+		provider
+	);
+
+	context.subscriptions.push(saveCommand, providerDisposable);
 }
 
-// This method is called when your extension is deactivated
-export function deactivate() {}
+/**
+ * 创建保存模板的 Webview 面板
+ */
+function createTemplatePanel(context: vscode.ExtensionContext) {
+	const panel = vscode.window.createWebviewPanel(
+		'cppTemplateSaver',
+		'保存代码模板',
+		vscode.ViewColumn.One,
+		{
+			enableScripts: true, // 允许网页执行脚本
+			retainContextWhenHidden: true
+		}
+	);
+
+	panel.webview.html = getWebviewContent();
+
+	// 处理来自 Webview 的消息
+	panel.webview.onDidReceiveMessage(async message => {
+		if (message.command === 'save') {
+			const { keyword, code } = message;
+			if (!keyword || !code) {
+				vscode.window.showErrorMessage('关键词和模板代码不能为空');
+				return;
+			}
+
+			// 读取现有模板
+			const templates = context.globalState.get<Record<string, string>>(STORAGE_KEY, {});
+
+			// 如果关键词已存在，询问是否覆盖
+			if (templates.hasOwnProperty(keyword)) {
+				const overwrite = await vscode.window.showQuickPick(['是', '否'], {
+					placeHolder: `关键词 "${keyword}" 已存在，是否覆盖？`
+				});
+				if (overwrite !== '是') {
+					panel.dispose(); // 关闭面板
+					return;
+				}
+			}
+
+			// 保存模板
+			templates[keyword] = code;
+			await context.globalState.update(STORAGE_KEY, templates);
+			vscode.window.showInformationMessage(`模板已保存，关键词: ${keyword}`);
+			panel.dispose(); // 保存后关闭面板
+		} else if (message.command === 'cancel') {
+			panel.dispose(); // 用户取消
+		}
+	}, undefined, context.subscriptions);
+}
+
+/**
+ * 生成 Webview 的 HTML 内容（含表单）
+ */
+function getWebviewContent(): string {
+	return `<!DOCTYPE html>
+<html lang="zh">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<style>
+		body {
+			font-family: var(--vscode-font-family);
+			padding: 20px;
+			color: var(--vscode-editor-foreground);
+			background-color: var(--vscode-editor-background);
+		}
+		.form-group {
+			margin-bottom: 20px;
+		}
+		label {
+			display: block;
+			margin-bottom: 5px;
+			font-weight: bold;
+		}
+		input, textarea {
+			width: 100%;
+			padding: 8px;
+			box-sizing: border-box;
+			background-color: var(--vscode-input-background);
+			color: var(--vscode-input-foreground);
+			border: 1px solid var(--vscode-input-border);
+			font-family: var(--vscode-editor-font-family);
+			font-size: var(--vscode-editor-font-size);
+		}
+		textarea {
+			min-height: 150px;
+			resize: vertical;
+		}
+		.button-group {
+			display: flex;
+			gap: 10px;
+			justify-content: flex-end;
+		}
+		button {
+			padding: 8px 16px;
+			cursor: pointer;
+			background-color: var(--vscode-button-background);
+			color: var(--vscode-button-foreground);
+			border: none;
+			border-radius: 2px;
+		}
+		button:hover {
+			background-color: var(--vscode-button-hoverBackground);
+		}
+		button.secondary {
+			background-color: var(--vscode-button-secondaryBackground);
+			color: var(--vscode-button-secondaryForeground);
+		}
+		button.secondary:hover {
+			background-color: var(--vscode-button-secondaryHoverBackground);
+		}
+	</style>
+</head>
+<body>
+	<div class="form-group">
+		<label for="keyword">关键词：</label>
+		<input type="text" id="keyword" placeholder="例如：log" />
+	</div>
+	<div class="form-group">
+		<label for="code">模板代码：</label>
+		<textarea id="code" placeholder="输入你的 C++ 代码片段，换行直接输入即可"></textarea>
+	</div>
+	<div class="button-group">
+		<button class="secondary" onclick="cancel()">取消</button>
+		<button onclick="save()">保存</button>
+	</div>
+
+	<script>
+		const vscode = acquireVsCodeApi();
+
+		function save() {
+			const keyword = document.getElementById('keyword').value.trim();
+			const code = document.getElementById('code').value;
+			if (!keyword || !code) {
+				alert('关键词和模板代码不能为空');
+				return;
+			}
+			vscode.postMessage({
+				command: 'save',
+				keyword: keyword,
+				code: code
+			});
+		}
+
+		function cancel() {
+			vscode.postMessage({ command: 'cancel' });
+		}
+	</script>
+</body>
+</html>`;
+}
+
+/**
+ * 补全提供者
+ */
+class CodeTemplateCompletionProvider implements vscode.CompletionItemProvider {
+	constructor(private context: vscode.ExtensionContext) { }
+
+	provideCompletionItems(
+		document: vscode.TextDocument,
+		position: vscode.Position
+	): vscode.ProviderResult<vscode.CompletionItem[]> {
+		// 仅处理 .cpp 文件
+		if (document.languageId !== 'cpp') return [];
+
+		const wordRange = document.getWordRangeAtPosition(position);
+		if (!wordRange) return [];
+
+		const currentWord = document.getText(wordRange);
+		if (!currentWord) return [];
+
+		const templates = this.context.globalState.get<Record<string, string>>(STORAGE_KEY, {});
+
+		const completions: vscode.CompletionItem[] = [];
+		for (const [keyword, snippet] of Object.entries(templates)) {
+			// 前缀匹配（排除完全相同，避免无意义补全）
+			if (keyword.startsWith(currentWord) && keyword !== currentWord) {
+				const item = new vscode.CompletionItem(keyword, vscode.CompletionItemKind.Snippet);
+				item.insertText = snippet;               // 纯文本插入
+				item.detail = snippet.split('\n')[0] + '…';
+				item.documentation = snippet;
+				completions.push(item);
+			}
+		}
+		return completions;
+	}
+}
+
+export function deactivate() { }

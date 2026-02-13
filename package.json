@@ -24,7 +24,7 @@
     "keybindings": [
       {
         "command": "code-completion.saveTemplate",
-        "key": "ctrl+alt+k",
+        "key": "ctrl+alt+t",
         "when": "editorLangId == cpp"
       }
     ]
