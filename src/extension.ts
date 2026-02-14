@@ -46,6 +46,16 @@ export function activate(context: vscode.ExtensionContext) {
 		});
 	});
 
+	// 注册删除模板命令
+	const deleteCommand = vscode.commands.registerCommand('code-completion.deleteTemplate', () => {
+		const editor = vscode.window.activeTextEditor;
+		if (!editor || editor.document.languageId !== 'cpp') {
+			vscode.window.showWarningMessage('该命令只能在 .cpp 文件中使用');
+			return;
+		}
+		deleteTemplatePanel(context);
+	});
+
 	// 注册补全提供者
 	const provider = new CodeTemplateCompletionProvider(context);
 	const providerDisposable = vscode.languages.registerCompletionItemProvider(
@@ -53,7 +63,7 @@ export function activate(context: vscode.ExtensionContext) {
 		provider
 	);
 
-	context.subscriptions.push(saveCommand, listCommand, providerDisposable);
+	context.subscriptions.push(saveCommand, listCommand, deleteCommand, providerDisposable);
 }
 
 /**
@@ -103,7 +113,7 @@ function createTemplatePanel(context: vscode.ExtensionContext) {
 }
 
 /**
- * 生成 Webview 的 HTML 内容（含表单）
+ * 生成保存模板 Webview 的 HTML 内容
  */
 function getWebviewContent(): string {
 	return `<!DOCTYPE html>
@@ -199,6 +209,220 @@ function getWebviewContent(): string {
         function cancel() {
             vscode.postMessage({ command: 'cancel' });
         }
+    </script>
+</body>
+</html>`;
+}
+
+/**
+ * 创建删除模板的 Webview 面板
+ */
+function deleteTemplatePanel(context: vscode.ExtensionContext) {
+	const templates = context.globalState.get<Record<string, string>>(STORAGE_KEY, {});
+	if (Object.keys(templates).length === 0) {
+		vscode.window.showInformationMessage('没有保存的模板可删除');
+		return;
+	}
+
+	const panel = vscode.window.createWebviewPanel(
+		'cppTemplateDeleter',
+		'删除代码模板',
+		vscode.ViewColumn.One,
+		{
+			enableScripts: true,
+			retainContextWhenHidden: true
+		}
+	);
+
+	// 初始渲染
+	panel.webview.html = getDeleteWebviewContent(templates);
+
+	// 处理来自 Webview 的消息
+	panel.webview.onDidReceiveMessage(async message => {
+		if (message.command === 'delete') {
+			const keyword = message.keyword;
+			if (!keyword) return;
+
+			const templates = context.globalState.get<Record<string, string>>(STORAGE_KEY, {});
+			if (templates.hasOwnProperty(keyword)) {
+				delete templates[keyword];
+				await context.globalState.update(STORAGE_KEY, templates);
+				vscode.window.showInformationMessage(`模板 "${keyword}" 已删除`);
+
+				const updatedTemplates = context.globalState.get<Record<string, string>>(STORAGE_KEY, {});
+				if (Object.keys(updatedTemplates).length === 0) {
+					vscode.window.showInformationMessage('所有模板已删除，面板将关闭');
+					panel.dispose();
+				} else {
+					// 发送更新后的模板列表到 Webview
+					panel.webview.postMessage({ command: 'update', templates: updatedTemplates });
+				}
+			} else {
+				vscode.window.showErrorMessage(`模板 "${keyword}" 不存在`);
+			}
+		} else if (message.command === 'cancel') {
+			panel.dispose();
+		}
+	}, undefined, context.subscriptions);
+}
+
+/**
+ * 生成删除模板 Webview 的 HTML 内容
+ */
+function getDeleteWebviewContent(templates: Record<string, string>): string {
+	// 将模板数据安全地嵌入 JavaScript
+	const safeTemplatesJson = JSON.stringify(templates).replace(/</g, '\\u003c');
+
+	return `<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: var(--vscode-font-family);
+            padding: 20px;
+            color: var(--vscode-editor-foreground);
+            background-color: var(--vscode-editor-background);
+        }
+        h2 {
+            margin-top: 0;
+        }
+        #template-list {
+            margin-bottom: 20px;
+        }
+        .template-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border: 1px solid var(--vscode-panel-border);
+            margin-bottom: 8px;
+            background-color: var(--vscode-input-background);
+            border-radius: 3px;
+        }
+        .template-info {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            margin-right: 10px;
+            overflow: hidden;
+        }
+        .keyword {
+            font-weight: bold;
+            color: var(--vscode-symbolIcon-variableForeground);
+        }
+        .preview {
+            font-size: 0.9em;
+            color: var(--vscode-descriptionForeground);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .delete-btn {
+            background-color: var(--vscode-errorForeground);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+        .delete-btn:hover {
+            filter: brightness(1.2);
+        }
+        .button-group {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        button.secondary {
+            background-color: var(--vscode-button-secondaryBackground);
+            color: var(--vscode-button-secondaryForeground);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+        button.secondary:hover {
+            background-color: var(--vscode-button-secondaryHoverBackground);
+        }
+        .empty-message {
+            padding: 20px;
+            text-align: center;
+            color: var(--vscode-descriptionForeground);
+        }
+    </style>
+</head>
+<body>
+    <h2>删除代码模板</h2>
+    <p>点击模板旁边的删除按钮即可移除该模板。</p>
+    <div id="template-list"></div>
+    <div class="button-group">
+        <button class="secondary" onclick="cancel()">关闭</button>
+    </div>
+
+    <script>
+        const vscode = acquireVsCodeApi();
+
+        // 安全的 HTML 转义函数
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // 渲染模板列表
+        function renderTemplates(templates) {
+            const container = document.getElementById('template-list');
+            if (!container) return;
+
+            const entries = Object.entries(templates);
+            if (entries.length === 0) {
+                container.innerHTML = '<div class="empty-message">没有模板可显示</div>';
+                return;
+            }
+
+            let html = '';
+            for (const [keyword, code] of entries) {
+                const preview = code.split('\\n')[0].trim() || '空代码';
+                const escapedKeyword = escapeHtml(keyword);
+                const escapedPreview = escapeHtml(preview.length > 50 ? preview.substring(0, 50) + '…' : preview);
+                html += \`
+                    <div class="template-item">
+                        <div class="template-info">
+                            <span class="keyword">\${escapedKeyword}</span>
+                            <span class="preview">\${escapedPreview}</span>
+                        </div>
+                        <button class="delete-btn" onclick="deleteTemplate('\${escapedKeyword.replace(/'/g, "\\\\'")}')">删除</button>
+                    </div>
+                \`;
+            }
+            container.innerHTML = html;
+        }
+
+        function deleteTemplate(keyword) {
+            vscode.postMessage({ command: 'delete', keyword: keyword });
+        }
+
+        function cancel() {
+            vscode.postMessage({ command: 'cancel' });
+        }
+
+        // 监听来自扩展的消息
+        window.addEventListener('message', event => {
+            const message = event.data;
+            if (message.command === 'update') {
+                renderTemplates(message.templates);
+            }
+        });
+
+        // 初始模板数据
+        const initialTemplates = ${safeTemplatesJson};
+        renderTemplates(initialTemplates);
     </script>
 </body>
 </html>`;

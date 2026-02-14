@@ -12,7 +12,8 @@
   "activationEvents": [
     "onLanguage:cpp",
     "onCommand:code-completion.saveTemplate",
-    "onCommand:code-completion.listTemplates"
+    "onCommand:code-completion.listTemplates",
+    "onCommand:code-completion.deleteTemplate"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -24,6 +25,10 @@
       {
         "command": "code-completion.listTemplates",
         "title": "C++: List Saved Templates"
+      },
+      {
+        "command": "code-completion.deleteTemplate",
+        "title": "C++: Delete Template"
       }
     ],
     "keybindings": [
@@ -35,6 +40,11 @@
       {
         "command": "code-completion.listTemplates",
         "key": "ctrl+alt+t w",
+        "when": "editorLangId == cpp"
+      },
+      {
+        "command": "code-completion.deleteTemplate",
+        "key": "ctrl+alt+t d",
         "when": "editorLangId == cpp"
       }
     ]

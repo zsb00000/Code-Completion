@@ -1,71 +1,50 @@
-# code-completion README
+# Code-Completion 
 
-This is the README for your extension "code-completion". After writing up a brief description, we recommend including the following sections.
+这是一个为OIer和ACMer开发的代码补全插件，用于快速补全模板代码，提升比赛手速，线上公开赛快速上分！
 
 ## Features
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+- 保存模板代码
+- 在当前C++文件中导入已保存的代码
+- 查看所有已保存的代码
+- 删除一个已保存的模板代码
 
-For example if there is an image subfolder under your extension project workspace:
+## Usage
 
-\!\[feature X\]\(images/feature-x.png\)
+- 新增模板
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+  - 使用组合键 `ctrl+alt+t a` 唤出保存界面，输入关键词和代码，点击保存即可。
 
-## Requirements
+  - 或者打开命令面板，输入 `C++:Save Code Template` 回车后同样可行。
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+    ![image-20260214111556823](./images/p1.png)
 
-## Extension Settings
+- 导入模板
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
+  - 直接输入关键词，在补全提示中找到并回车即可。（如图片中回车后即可导入模板 `seg`）
 
-For example:
+    ![image-20260214112005595](./images/p2.png)
 
-This extension contributes the following settings:
+- 查看已保存的模板
 
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
+  - 使用组合键 `ctrl+alt+t w` 查看所有保存的模板。
 
-## Known Issues
+  - 或者打开命令面板，输入 `C++:List Saved Templates`。
 
-Calling out known issues can help limit users opening duplicate issues against your extension.
+    ![image-20260214112244232](.\images\p3.png)
+
+- 删除模板
+
+  - 使用组合键 `ctrl+alt+t d`
+
+  - 或者在命令面板输入 `C++:Delete Template`
+
+  - 选择需要删除的模板，点击右侧红按钮即可删除
+
+    ![image-20260214113512367](./images/p4.png)
 
 ## Release Notes
 
-Users appreciate release notes as you update your extension.
+### 0.0.1
 
-### 1.0.0
-
-Initial release of ...
-
-### 1.0.1
-
-Fixed issue #.
-
-### 1.1.0
-
-Added features X, Y, and Z.
-
----
-
-## Following extension guidelines
-
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
-
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
-
-## For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+支持插入、查询、删除的插件初稿。
