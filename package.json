@@ -2,7 +2,7 @@
   "name": "code-completion",
   "displayName": "C++ Code Templates",
   "description": "Template Code Completion for C++ tailored to all OIers and ACMers",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "engines": {
     "vscode": "^1.109.0"
   },
@@ -10,44 +10,94 @@
     "Other"
   ],
   "activationEvents": [
-    "onLanguage:cpp",
-    "onCommand:code-completion.saveTemplate",
-    "onCommand:code-completion.listTemplates",
-    "onCommand:code-completion.deleteTemplate"
+    "onLanguage:cpp"
   ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
         "command": "code-completion.saveTemplate",
-        "title": "C++: Save Code Template"
+        "title": "C++: Save Code Template",
+        "icon": "$(add)"
       },
       {
         "command": "code-completion.listTemplates",
-        "title": "C++: List Saved Templates"
+        "title": "C++: List Saved Templates",
+        "icon": "$(list-unordered)"
       },
       {
         "command": "code-completion.deleteTemplate",
-        "title": "C++: Delete Template"
+        "title": "C++: Delete Template",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "code-completion.exportTemplates",
+        "title": "C++: Export Templates",
+        "icon": "$(export)"
+      },
+      {
+        "command": "code-completion.importTemplates",
+        "title": "C++: Import Templates",
+        "icon": "$(file-add)"
+      },
+      {
+        "command": "code-completion.editTemplate",
+        "title": "C++: Edit Template",
+        "icon": "$(edit)"
       }
     ],
     "keybindings": [
       {
         "command": "code-completion.saveTemplate",
         "key": "ctrl+alt+t a",
-        "when": "editorLangId == cpp"
+        "mac": "cmd+alt+t a",
+        "when": "editorTextFocus"
       },
       {
         "command": "code-completion.listTemplates",
         "key": "ctrl+alt+t w",
-        "when": "editorLangId == cpp"
+        "mac": "cmd+alt+t w",
+        "when": "editorTextFocus"
       },
       {
         "command": "code-completion.deleteTemplate",
         "key": "ctrl+alt+t d",
-        "when": "editorLangId == cpp"
+        "mac": "cmd+alt+t d",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "code-completion.exportTemplates",
+        "key": "ctrl+alt+t e",
+        "mac": "cmd+alt+t e",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "code-completion.importTemplates",
+        "key": "ctrl+alt+t i",
+        "mac": "cmd+alt+t i",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "code-completion.editTemplate",
+        "key": "ctrl+alt+t m",
+        "mac": "cmd+alt+t m",
+        "when": "editorTextFocus"
       }
-    ]
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "code-completion.saveTemplate",
+          "group": "9_cutcopypaste@5",
+          "when": "editorLangId == cpp"
+        },
+        {
+          "command": "code-completion.listTemplates",
+          "group": "9_cutcopypaste@6",
+          "when": "editorLangId == cpp"
+        }
+      ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
