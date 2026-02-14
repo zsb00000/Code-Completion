@@ -9,7 +9,15 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 #### **Added:**
 
 - Insert template code
-
 - View template code which were saved
 
-  
+This is a draft.
+
+### **version 1.0.0**
+
+#### **Added**
+
+- Edit existing templates
+- Import/export templates
+- Delete templates
+- Other minor improvements

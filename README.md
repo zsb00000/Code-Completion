@@ -1,50 +1,67 @@
-# Code-Completion 
 
-这是一个为OIer和ACMer开发的代码补全插件，用于快速补全模板代码，提升比赛手速，线上公开赛快速上分！
+# Code-Completion
+
+This is a code completion plugin developed for OIer and ACMer, designed to quickly complete template code, enhance competition speed, and help you score faster in online open contests!
 
 ## Features
 
-- 保存模板代码
-- 在当前C++文件中导入已保存的代码
-- 查看所有已保存的代码
-- 删除一个已保存的模板代码
+- Save template code
+- Quickly insert templates via code completion
+- View all saved templates
+- Delete saved templates
+- Modify saved templates
+- Import or export templates in JSON format
 
 ## Usage
 
-- 新增模板
+All features can be accessed via the Command Palette (`Ctrl+Shift+P`) by entering the corresponding command. Below are the shortcuts and command names for each function:
 
-  - 使用组合键 `ctrl+alt+t a` 唤出保存界面，输入关键词和代码，点击保存即可。
+| Function           | Shortcut (Windows/Linux) | Shortcut (macOS)  | Command Palette Input          |
+| ------------------ | ------------------------ | ----------------- | ------------------------------ |
+| **Add Template**   | `Ctrl+Alt+T A`           | `Cmd+Alt+T A`     | `C++: Save Code Template`      |
+| **View List**      | `Ctrl+Alt+T W`           | `Cmd+Alt+T W`     | `C++: List Saved Templates`    |
+| **Delete Template**| `Ctrl+Alt+T D`           | `Cmd+Alt+T D`     | `C++: Delete Template`         |
+| **Export Templates**| `Ctrl+Alt+T E`          | `Cmd+Alt+T E`     | `C++: Export Templates`        |
+| **Import Templates**| `Ctrl+Alt+T I`          | `Cmd+Alt+T I`     | `C++: Import Templates`        |
+| **Edit Template**  | `Ctrl+Alt+T M`           | `Cmd+Alt+T M`     | `C++: Edit Template`           |
 
-  - 或者打开命令面板，输入 `C++:Save Code Template` 回车后同样可行。
+Detailed Instructions:
 
-    ![image-20260214111556823](./images/p1.png)
+- **Add Template**: Open the save interface, enter a keyword and code, then click Save.  
+  ![Add Template Interface](./images/p1.png)
 
-- 导入模板
+- **Insert Template**: No shortcut needed. Simply type the keyword in a C++ file, find it in the completion suggestions, and press Enter to insert the template code.  
+  ![Insert Template Example](./images/p2.png)
 
-  - 直接输入关键词，在补全提示中找到并回车即可。（如图片中回车后即可导入模板 `seg`）
+- **View List**: Open the template list and click the "View" button to open the template code in a new document.  
+  ![View Template List](./images/p3.png)
 
-    ![image-20260214112005595](./images/p2.png)
+- **Delete Template**: Click the red button next to the template in the list to delete it.  
+  ![Delete Template Interface](./images/p4.png)
 
-- 查看已保存的模板
+- **Edit Template**: Select the template you want to modify in the list. The editing interface will then open, allowing you to modify the keyword or code and save it.  
+  ![Edit Template Interface](./images/p5.png)
 
-  - 使用组合键 `ctrl+alt+t w` 查看所有保存的模板。
+- **Export Templates**: Choose a save location and filename (default is `cpp-templates.json`). All templates will be exported as a JSON file.
 
-  - 或者打开命令面板，输入 `C++:List Saved Templates`。
-
-    ![image-20260214112244232](.\images\p3.png)
-
-- 删除模板
-
-  - 使用组合键 `ctrl+alt+t d`
-
-  - 或者在命令面板输入 `C++:Delete Template`
-
-  - 选择需要删除的模板，点击右侧红按钮即可删除
-
-    ![image-20260214113512367](./images/p4.png)
+- **Import Templates**: Select the JSON file to import. If keywords in the file conflict with existing templates, you can choose to overwrite conflicting templates or skip them.
 
 ## Release Notes
 
 ### 0.0.1
 
-支持插入、查询、删除的插件初稿。
+Basic version supporting saving, inserting, querying, and deleting templates.
+
+### 1.0.0
+
+- Added template editing, import, and export features
+- Added shortcuts for all commands: `Ctrl+Alt+T` + corresponding letter
+- Optimized the list interface, removed the insert button, retaining only the view function (insertion is still done via code completion)
+- Improved Webview interaction and data security
+
+
+## Requirements
+- Visual Studio Code version 1.109.0 or higher
+
+## License
+MIT

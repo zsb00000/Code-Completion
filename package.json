@@ -2,7 +2,7 @@
   "name": "code-completion",
   "displayName": "C++ Code Templates",
   "description": "Template Code Completion for C++ tailored to all OIers and ACMers",
-  "version": "0.0.2",
+  "version": "1.0.0",
   "engines": {
     "vscode": "^1.109.0"
   },
@@ -98,6 +98,10 @@
         }
       ]
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zsb00000/Code-Completion.git"
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
