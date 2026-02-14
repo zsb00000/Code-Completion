@@ -1,6 +1,6 @@
 {
   "name": "code-completion",
-  "displayName": "C++ Code Templates",
+  "displayName": "C++ Code Completion",
   "description": "Template Code Completion for C++ tailored to all OIers and ACMers",
   "publisher": "zsb00000",
   "icon": "./images/p6.png",
